@@ -1,0 +1,5 @@
+# ISO 27001 File Upload Security
+<FilesMatch ".*\.(php|php[3-7]|phtml|pl|py|jsp|asp|sh|cgi|exe)$">
+    Require all denied
+</FilesMatch>
+php_flag engine off

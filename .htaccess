@@ -1,0 +1,46 @@
+# ==========================================
+# ISO 27001 Security Configuration
+# ==========================================
+
+# 1. Error Handling (A.12)
+# Do not display errors to end-users to prevent information leakage
+php_flag display_errors Off
+php_value error_reporting 32767
+php_flag log_errors On
+php_value error_log "C:/xampp/htdocs/RGreenMart-Security/php-errors.log"
+
+# Upload limits
+php_value upload_max_filesize 200M
+php_value post_max_size 200M
+php_value max_file_uploads 50
+
+# 2. Cryptography & Data Protection (A.10) - HTTPS Enforcer
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Uncomment in production to force HTTPS:
+    # RewriteCond %{HTTPS} off
+    # RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# 3. HTTP Security Headers (A.13)
+<IfModule mod_headers.c>
+    # HSTS - Force browsers to use HTTPS
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+    
+    # Prevent Clickjacking
+    Header always set X-Frame-Options "DENY"
+    
+    # Prevent MIME Sniffing
+    Header always set X-Content-Type-Options "nosniff"
+    
+    # Content Security Policy (Basic)
+    Header always set Content-Security-Policy "default-src 'self' https: data: 'unsafe-inline' 'unsafe-eval';"
+</IfModule>
+
+# 4. Secure Secret Management (A.14.2.5)
+# Deny access to sensitive files
+<FilesMatch "^\.env|^\.git|^\.log|.*\.log$">
+    Require all denied
+</FilesMatch>
+
+# Protect includes directory from direct execution if desired, but we just protect critical files.
